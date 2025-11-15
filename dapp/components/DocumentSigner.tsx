@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ethers } from "ethers";
 import { useMetaMask } from "../contexts/MetaMaskContext";
 import { useContract } from "../hooks/useContract";
 //import { toast } from "sonner"; // Opcional si quieres notificaciones bonitas
@@ -40,12 +41,18 @@ export default function DocumentSigner({ hash }: Props) {
       if (!confirmSign) return;
 
       // firmamos mensaje en formato string (ethers lo maneja)
-      const sig = await signMessage(hash);
+      const bytes = ethers.getBytes(hash);
+      const sig = await signMessage(bytes);
       setSignature(sig);
 
       alert("Signature created successfully!");
-    } catch (error: any) {
-      console.error(error);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error(error.message);
+      } else {
+        console.error(error);
+      }
+
       alert("Error signing document");
     }
   };
@@ -69,7 +76,12 @@ export default function DocumentSigner({ hash }: Props) {
       setLoading(true);
 
       const timestamp = Math.floor(Date.now() / 1000);
+      if (!currentWallet) {
+        throw new Error("No wallet connected");
+      }
+
       const signerAddress = currentWallet.address;
+
 
       await storeDocumentHash(hash, timestamp, signature, signerAddress);
 

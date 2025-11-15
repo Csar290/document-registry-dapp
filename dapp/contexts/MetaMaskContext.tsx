@@ -42,7 +42,7 @@ export function MetaMaskProvider({ children }: { children: React.ReactNode }) {
     const disconnect = () => setCurrentWallet(null);
 
     //Firmar un mensaje con la wallet actual
-    const signMessage = async (message: string) => {
+    const signMessage = async (message: string | Uint8Array) => {
         if (!currentWallet) throw new Error("No wallet connected");
         return await currentWallet.signMessage(message);
     };

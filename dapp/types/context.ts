@@ -7,7 +7,7 @@ export interface MetaMaskContextType {
   ANVIL_WALLETS: WalletInfo[];
   connect: (index: number) => void;
   disconnect: () => void;
-  signMessage: (message: string) => Promise<string>;
+  signMessage: (message: string | Uint8Array) => Promise<string>;
   getSigner: () => ethers.Signer;
   switchWallet: (index: number) => void;
 }
