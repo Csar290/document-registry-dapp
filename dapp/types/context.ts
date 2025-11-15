@@ -5,7 +5,8 @@ export interface MetaMaskContextType {
   provider: ethers.JsonRpcProvider;
   currentWallet: ethers.Wallet | null;
   ANVIL_WALLETS: WalletInfo[];
-  connect: (index: number) => void;
+  wallets: { address: string; privateKey: string }[];
+  connect: () => void;
   disconnect: () => void;
   signMessage: (message: string | Uint8Array) => Promise<string>;
   getSigner: () => ethers.Signer;

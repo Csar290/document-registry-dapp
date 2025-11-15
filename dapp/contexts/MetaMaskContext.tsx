@@ -23,56 +23,66 @@ const ANVIL_WALLETS: WalletInfo[] = Array.from({ length: 10 }, (_, i) => {
 });
 
 // 2️ - Crear contexto
-const MetaMaskContext = createContext <MetaMaskContextType | null>(null);
+const MetaMaskContext = createContext<MetaMaskContextType | null>(null);
 
 export function MetaMaskProvider({ children }: { children: React.ReactNode }) {
-    //currentWallet Guarda la wallet actualmente conectada
-    const [currentWallet, setCurrentWallet] = useState<ethers.Wallet | null>(null);
+  //currentWallet Guarda la wallet actualmente conectada
+  const [currentWallet, setCurrentWallet] = useState<ethers.Wallet | null>(null);
 
-    //Conectar una wallet por su indice
-    const connect = (index: number) => {
-    const selected = ANVIL_WALLETS[index];
+  //Conectar una wallet por su indice
+  const connect = () => {
+    const selected = ANVIL_WALLETS[0];
     //Crea una instancia asociada a la wallet seleccionada y proveedor
     const wallet = new ethers.Wallet(selected.privateKey, provider);
     //Setear la wallet actual
     setCurrentWallet(wallet);
-    };
+  };
 
-    //Desconectar la wallet actual
-    const disconnect = () => setCurrentWallet(null);
+  //Desconectar la wallet actual
+  const disconnect = () => setCurrentWallet(null);
 
-    //Firmar un mensaje con la wallet actual
-    const signMessage = async (message: string | Uint8Array) => {
-        if (!currentWallet) throw new Error("No wallet connected");
-        return await currentWallet.signMessage(message);
-    };
+  //Firmar un mensaje con la wallet actual
+  const signMessage = async (message: string | Uint8Array) => {
+    if (!currentWallet) throw new Error("No wallet connected");
+    return await currentWallet.signMessage(message);
+  };
 
-    //Obtener el signer (wallet conectada con el provider)
-    const getSigner = () => {
-        if (!currentWallet) throw new Error("No wallet connected");
-        return currentWallet.connect(provider);
-    };
+  //Obtener el signer (wallet conectada con el provider)
+  const getSigner = () => {
+    if (!currentWallet) throw new Error("No wallet connected");
+    return currentWallet.connect(provider);
+  };
 
-    //Cambiar de wallet conectada
-    const switchWallet = (index: number) => connect(index);
+  //Cambiar de wallet conectada
+  const switchWallet = (index: number) => {
+    const selected = ANVIL_WALLETS[index];
+    const wallet = new ethers.Wallet(selected.privateKey, provider);
+    setCurrentWallet(wallet);
+  };
 
-    //Aquí se expone todo lo que otros componentes necesitan
-    return (
-        <MetaMaskContext.Provider
-            value={{
-            provider,
-            currentWallet,
-            connect,
-            disconnect,
-            signMessage,
-            getSigner,
-            switchWallet,
-            ANVIL_WALLETS,
-        }}
-        >
-        {children}
-        </MetaMaskContext.Provider>
-    );
+  const wallets = ANVIL_WALLETS.map((w) => ({
+    address: w.address,
+    privateKey: w.privateKey,
+  }));
+
+  //Aquí se expone todo lo que otros componentes necesitan
+  return (
+    <MetaMaskContext.Provider
+      value={{
+        provider,
+        currentWallet,
+        connect,
+        disconnect,
+        signMessage,
+        getSigner,
+        switchWallet,
+        ANVIL_WALLETS,
+        wallets
+      }}
+    >
+      {children}
+    </MetaMaskContext.Provider>
+  );
 }
 
 // 3️ - Hook personalizado
