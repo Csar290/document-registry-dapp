@@ -1,59 +1,92 @@
 "use client";
 
-import { useState } from "react";
+import { useState, DragEvent, ChangeEvent } from "react";
 import { ethers } from "ethers";
+import { motion } from "framer-motion";
 
-interface FileUploaderProps {
-  onHashCalculated: (hash: string) => void; // callback al padre
-}
-
-export default function FileUploader({ onHashCalculated }: FileUploaderProps) {
+export default function FileUploader({
+  onHashCalculated,
+}: {
+  onHashCalculated: (hash: string) => void;
+}) {
+  const [dragActive, setDragActive] = useState(false);
   const [fileName, setFileName] = useState("");
-  const [hash, setHash] = useState("");
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  // Calcular hash del archivo
+  const handleFile = async (file: File) => {
     setFileName(file.name);
 
-    // 1. Leer contenido del archivo como ArrayBuffer
     const buffer = await file.arrayBuffer();
-
-    // 2. Convertir a Uint8Array para ethers
     const bytes = new Uint8Array(buffer);
 
-    // 3. Calcular hash keccak256
-    const fileHash = ethers.keccak256(bytes);
+    // Hash con ethers
+    const hash = ethers.keccak256(bytes);
 
-    // 4. Guardar estado interno y enviar al padre
-    setHash(fileHash);
-    onHashCalculated(fileHash);
+    onHashCalculated(hash);
+  };
+
+  // Input normal
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleFile(file);
+  };
+
+  // Arrastrar dentro
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragActive(true);
+  };
+
+  // Salir
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragActive(false);
+  };
+
+  // Soltar archivo
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragActive(false);
+
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
   };
 
   return (
-    <div className="p-4 border rounded-xl bg-gray-900/40 backdrop-blur">
-      <label className="block text-sm font-medium text-white mb-2">
-        Select a file
-      </label>
+    <div>
+      <motion.div
+        className="border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all"
+        animate={{
+          scale: dragActive ? 1.02 : 1,
+          borderColor: dragActive ? "#3b82f6" : "#4b5563",
+        }}
+        transition={{ duration: 0.2 }}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
 
-      <input
-        type="file"
-        onChange={handleFileChange}
-        className="text-white"
-      />
+        <p className="text-gray-300 mb-4">
+          {fileName
+            ? `Selected: ${fileName}`
+            : "Drag & Drop your file here or click to upload"}
+        </p>
 
-      {fileName && (
-        <div className="mt-3 text-gray-300">
-          <p><strong>File:</strong> {fileName}</p>
-        </div>
-      )}
+        {/* Input oculto */}
+        <input
+          type="file"
+          className="hidden"
+          id="fileInput"
+          onChange={handleChange}
+        />
 
-      {hash && (
-        <div className="mt-3 text-green-400 break-all">
-          <strong>Hash:</strong> {hash}
-        </div>
-      )}
-    </div>
+        <label
+          htmlFor="fileInput"
+          className="px-4 py-2 bg-blue-600 text-white rounded cursor-pointer hover:bg-blue-700 transition"
+        >
+          Select File
+        </label>
+    </motion.div>
+    </div >
   );
 }
