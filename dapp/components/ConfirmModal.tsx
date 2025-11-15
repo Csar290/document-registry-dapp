@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Props del componente
 interface ConfirmModalProps {
   open: boolean;
   title?: string;
@@ -12,6 +13,7 @@ interface ConfirmModalProps {
   onCancel: () => void;
 }
 
+// Componente ConfirmModal
 export default function ConfirmModal({
   open,
   title = "Confirm Action",

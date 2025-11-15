@@ -7,8 +7,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        --- MetaMask Context Provider ---
         <MetaMaskProvider>
           {children}
+          --- Toaster para notificaciones ---
           <Toaster
             position="top-right"
             toastOptions={{

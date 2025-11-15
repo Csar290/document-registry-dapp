@@ -7,9 +7,12 @@ import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import FileUploader from "./FileUploader";
 
+// Componente DocumentVerifier
 export default function DocumentVerifier() {
+  // Contextos y hooks
   const { isDocumentStored, getDocumentInfo, verifyDocument } = useContract();
 
+  // Estado del componente
   const [hash, setHash] = useState<string>("");
   const [expectedSigner, setExpectedSigner] = useState<string>("");
   const [result, setResult] = useState<null | "valid" | "invalid">(null);

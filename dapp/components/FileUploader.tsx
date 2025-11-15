@@ -4,11 +4,13 @@ import { useState, DragEvent, ChangeEvent } from "react";
 import { ethers } from "ethers";
 import { motion } from "framer-motion";
 
+// Componente FileUploader
 export default function FileUploader({
   onHashCalculated,
 }: {
   onHashCalculated: (hash: string) => void;
 }) {
+  // Estado del componente
   const [dragActive, setDragActive] = useState(false);
   const [fileName, setFileName] = useState("");
 

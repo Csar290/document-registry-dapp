@@ -6,33 +6,38 @@ import { DocumentInfo } from "../types/Document";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 
+// Componente DocumentHistory
 export default function DocumentHistory() {
     const {
         getDocumentCount,
         getDocumentHashByIndex,
         getDocumentInfo,
     } = useContract();
-
+    
+    // Estado del componente
     const [documents, setDocuments] = useState<DocumentInfo[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [loading, setLoading] = useState(false);
 
+    // Filtrar documentos según el término de búsqueda
     const filteredDocuments = documents.filter((doc) =>
         doc.hash.toLowerCase().includes(searchTerm.toLowerCase()) ||
         doc.signer.toLowerCase().includes(searchTerm.toLowerCase()) ||
         doc.signature.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-
+    // Cargar documentos desde el contrato
     const loadDocuments = async () => {
         try {
             setLoading(true);
 
             const count = await getDocumentCount();
             const total = Number(count);
-
+            
+            // Obtener información de cada documento
             const arr: DocumentInfo[] = [];
 
+            // Iterar sobre los documentos y obtener sus datos
             for (let i = 0; i < total; i++) {
                 const hash = await getDocumentHashByIndex(i);
                 const info = await getDocumentInfo(hash);
@@ -54,6 +59,7 @@ export default function DocumentHistory() {
         }
     };
 
+    // Cargar documentos al montar el componente
     useEffect(() => {
         loadDocuments();
     }, []);
@@ -65,8 +71,10 @@ export default function DocumentHistory() {
             return;
         }
 
+        // Crear contenido CSV
         const header = ["Hash", "Signer", "Timestamp", "Signature"];
-
+        
+        // Filas de datos
         const rows = docs.map((doc) => [
             doc.hash,
             doc.signer,
@@ -74,6 +82,7 @@ export default function DocumentHistory() {
             doc.signature,
         ]);
 
+        // Generar contenido CSV
         const csvContent =
             [header, ...rows]
                 .map((row) =>
@@ -82,7 +91,8 @@ export default function DocumentHistory() {
                         .join(",")
                 )
                 .join("\n");
-
+        
+        // Crear y descargar el archivo CSV
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
 
@@ -100,7 +110,6 @@ export default function DocumentHistory() {
             <h2 className="text-2xl font-semibold text-white mb-4">
                 Document History
             </h2>
-
             <div className="flex gap-4 mb-4">
                 <motion.button
                     whileHover={{ scale: 1.03 }}

@@ -9,13 +9,15 @@ import toast from "react-hot-toast";
 import ConfirmModal from "./ConfirmModal";
 
 interface Props {
-  hash: string;            // hash del documento recibido del FileUploader
+  hash: string; // hash del documento recibido del FileUploader
 }
 
+// Componente DocumentSigner
 export default function DocumentSigner({ hash }: Props) {
+  // Contextos y hooks
   const { currentWallet, signMessage } = useMetaMask();
   const { storeDocumentHash } = useContract();
-
+  // Estado del componente
   const [signature, setSignature] = useState("");
   const [loading, setLoading] = useState(false);
   const [openConfirmSign, setOpenConfirmSign] = useState(false);
@@ -28,18 +30,16 @@ export default function DocumentSigner({ hash }: Props) {
         toast("Connect a wallet first.");
         return;
       }
-
       if (!hash) {
         toast("You must upload a file first.");
         return;
       }
-
       // firmamos mensaje en formato string (ethers lo maneja)
       const bytes = ethers.getBytes(hash);
       const sig = await signMessage(bytes);
       setSignature(sig);
-
       toast.success("Signature created successfully!");
+      
     } catch (error: unknown) {
       if (error instanceof Error) {
         console.error(error.message);

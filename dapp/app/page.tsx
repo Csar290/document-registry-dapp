@@ -8,6 +8,7 @@ import DocumentVerifier from "@/components/DocumentVerifier";
 import DocumentHistory from "@/components/DocumentHistory";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Página principal de la dApp
 export default function HomePage() {
   const tabs = [
     { id: "upload", label: "Upload & Sign" },
@@ -15,11 +16,12 @@ export default function HomePage() {
     { id: "history", label: "History" },
   ];
 
+  // Estado para la pestaña activa y el hash seleccionado
   const [activeTab, setActiveTab] = useState("upload");
   const [selectedHash, setSelectedHash] = useState<string>("");
 
-  const { connect, disconnect, currentWallet, wallets, switchWallet } =
-    useMetaMask();
+  // Contexto de MetaMask
+  const { connect, disconnect, currentWallet, wallets, switchWallet } = useMetaMask();
 
   return (
     <div className="min-h-screen bg-slate-900 p-4 sm:p-8 text-white">
